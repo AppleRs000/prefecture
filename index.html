@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>都道府県をもっと知ろう！</title>
+<meta name="claude:search" content="47都道府県の県庁所在地と特産品（農水産物・工業・伝統工芸）を学ぶ小学生向けクイズ。県名と県庁所在地、特産品あて、特産品マッチングで遊べる。地方ごとに絞り込め、答えるたびに解説が出る。">
+<style>
+:root{--bg:#eef5f7;--card:#fff;--tx:#1c2a30;--sub:#566b73;--pri:#1f7a8c;--ok:#2f855a;--okbg:#e6f6ec;--ng:#c53030;--ngbg:#fdeaea;--bd:#cde0e5;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10191c;--card:#1a272b;--tx:#e5f0f3;--sub:#a0b6bd;--pri:#5cc0d3;--ok:#68d391;--okbg:#17352a;--ng:#fc8181;--ngbg:#3a1c1c;--bd:#2f434a}}
+:root[data-theme="dark"]{--bg:#10191c;--card:#1a272b;--tx:#e5f0f3;--sub:#a0b6bd;--pri:#5cc0d3;--ok:#68d391;--okbg:#17352a;--ng:#fc8181;--ngbg:#3a1c1c;--bd:#2f434a}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font-family:"Hiragino Sans","Yu Gothic",Meiryo,sans-serif;line-height:1.7}
+main{max-width:600px;margin:0 auto;padding:16px}
+h1{font-size:1.4rem;text-align:center;margin:8px 0}
+.lead{text-align:center;color:var(--sub);margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:12px}
+button{font:inherit;color:inherit;cursor:pointer}
+h3{margin:10px 0 6px;font-size:.95rem;color:var(--sub)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--card);border:2px solid var(--bd);border-radius:20px;padding:2px 12px;font-size:.9rem}
+.chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.modes{display:grid;gap:8px;margin-top:8px}
+.mode{background:var(--card);border:2px solid var(--bd);border-radius:14px;padding:12px;font-weight:700;text-align:left}
+.mode small{display:block;color:var(--sub);font-weight:400}
+.mode:hover{border-color:var(--pri)}
+.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:.95rem}
+.top{display:flex;justify-content:space-between;color:var(--sub);font-size:.95rem;margin-bottom:6px}
+.bar{height:8px;background:var(--bd);border-radius:4px;overflow:hidden;margin-bottom:12px}
+.bar i{display:block;height:100%;background:var(--pri);width:0}
+.q{font-size:1.15rem;font-weight:800;margin:0 0 10px}
+.ch{display:grid;gap:8px}
+.ch button,.mt button{background:var(--card);border:2px solid var(--bd);border-radius:12px;padding:10px;font-size:1rem;font-weight:700;text-align:left}
+.ch button.ok,.mt button.ok{background:var(--okbg);border-color:var(--ok)}
+.ch button.ng,.mt button.ng{background:var(--ngbg);border-color:var(--ng)}
+.mt button.sel{border-color:var(--pri);background:var(--bd)}
+.mt{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mt button{text-align:center}
+.mt button:disabled{cursor:default}
+
+
+
+.fb{margin-top:10px;border-radius:12px;padding:12px}
+.fb.ok{background:var(--okbg)}.fb.ng{background:var(--ngbg)}
+.fb h2{margin:0 0 4px;font-size:1.1rem}
+.fb.ok h2{color:var(--ok)}.fb.ng h2{color:var(--ng)}
+.fb p{margin:3px 0}
+.next,.again{display:block;width:100%;margin-top:12px;background:var(--pri);color:#fff;border:0;border-radius:12px;padding:12px;font-weight:700;font-size:1.05rem}
+.ghost{background:transparent;color:var(--pri);border:2px solid var(--pri)}
+.score{font-size:2rem;text-align:center;font-weight:800;margin:0}
+.msg{text-align:center;margin:0 0 8px}
+.miss{border-top:1px solid var(--bd);padding:8px 0}
+.miss small{color:var(--sub);display:block}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>🗾 都道府県をもっと知ろう！</h1>
+<section id="home">
+  <p class="lead">県庁所在地・特産品・場所を覚えよう！<br>答えるたびに解説つき。</p>
+  <div class="card">
+    <h3>地方をえらぶ</h3><div class="chips" id="regs"></div>
+    <label class="chk"><input type="checkbox" id="trick"> 県名と県庁所在地の名前がちがう県だけ出す（ひっかけ）</label>
+  </div>
+  <div class="modes" id="modes"></div>
+</section>
+<section id="play" class="hide">
+  <div class="top"><span id="mname"></span><span id="prog"></span></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="card">
+    <p class="q" id="q"></p>
+    <div class="ch" id="ch"></div>
+    
+    <div id="fb" class="fb hide"></div>
+    <button class="next hide" id="next">つぎへ</button>
+  </div>
+</section>
+<section id="match" class="hide">
+  <div class="card">
+    <p class="q">特産品と都道府県を、むすぼう！<br><small style="font-weight:400;color:var(--sub)">左をタップ → 右をタップ</small></p>
+    <div class="mt"><div class="ch" id="ml"></div><div class="ch" id="mr"></div></div>
+  </div>
+</section>
+<section id="result" class="hide">
+  <div class="card">
+    <p class="score" id="score"></p>
+    <p class="msg" id="rmsg"></p>
+    <div id="misses"></div>
+    <button class="again" id="again">もういちど</button>
+    <button class="again ghost" id="back">えらびなおす</button>
+  </div>
+</section>
+</main>
+<script>
+var RG=["北海道・東北","関東","中部","近畿","中国","四国","九州・沖縄"],RS=[0,7,14,23,30,35,39];
+
+var D=[
+"北海道|札幌市|じゃがいも,たまねぎ,生乳,ほたて,こんぶ|12,0",
+"青森県|青森市|りんご,にんにく,ほたて,津軽塗|11,1",
+"岩手県|盛岡市|わかめ,南部鉄器,りんご|11,2",
+"宮城県|仙台市|かき（牡蠣）,ほや,宮城伝統こけし|11,3",
+"秋田県|秋田市|あきたこまち,秋田杉,大館曲げわっぱ|10,2",
+"山形県|山形市|さくらんぼ,ラ・フランス,将棋の駒|10,3",
+"福島県|福島市|もも,きゅうり,会津塗|10,4",
+"茨城県|水戸市|メロン,れんこん,納豆|12,5",
+"栃木県|宇都宮市|いちご,かんぴょう,益子焼|11,5",
+"群馬県|前橋市|キャベツ,こんにゃくいも,高崎だるま|10,5",
+"埼玉県|さいたま市|ねぎ,草加せんべい,岩槻の人形|10,6",
+"千葉県|千葉市|らっかせい,しょうゆ,石油化学|12,6",
+"東京都|新宿区|江戸切子,印刷業,小松菜|11,6",
+"神奈川県|横浜市|自動車,箱根の寄木細工,三浦だいこん|10,7",
+"新潟県|新潟市|米,米菓,燕の金属洋食器|9,4",
+"富山県|富山市|チューリップの球根,アルミ製品,ほたるいか|8,5",
+"石川県|金沢市|輪島塗,九谷焼,金沢箔|7,5",
+"福井県|福井市|めがねフレーム,越前がに,越前和紙|7,6",
+"山梨県|甲府市|ぶどう,もも,ワイン|9,6",
+"長野県|長野市|レタス,えのきたけ,精密機械|9,5",
+"岐阜県|岐阜市|美濃焼,関の刃物,美濃和紙|8,6",
+"静岡県|静岡市|茶,わさび,楽器・オートバイ,プラモデル|9,7",
+"愛知県|名古屋市|自動車,瀬戸焼,菊|8,7",
+"三重県|津市|真珠,伊勢えび,石油化学,鈴鹿墨|7,8",
+"滋賀県|大津市|信楽焼,彦根仏壇,近江牛|7,7",
+"京都府|京都市|西陣織,京友禅,清水焼,宇治茶|6,7",
+"大阪府|大阪市|泉州タオル,堺の刃物,自転車|5,8",
+"兵庫県|神戸市|日本酒,神戸ビーフ,淡路島のたまねぎ,豊岡のかばん|5,7",
+"奈良県|奈良市|柿,吉野すぎ,奈良筆|6,8",
+"和歌山県|和歌山市|みかん,うめ,柿,紀州漆器|6,9",
+"鳥取県|鳥取市|二十世紀なし,らっきょう,松葉がに|4,7",
+"島根県|松江市|しじみ,石州和紙,出雲そば|3,7",
+"岡山県|岡山市|白桃,マスカット,備前焼,児島のジーンズ|4,8",
+"広島県|広島市|かき（牡蠣）,レモン,熊野筆,自動車|3,8",
+"山口県|山口市|ふぐ,萩焼,石灰石・セメント|2,8",
+"徳島県|徳島市|すだち,阿波藍,鳴門わかめ,鳴門金時|5,9",
+"香川県|高松市|讃岐うどん,オリーブ,丸亀うちわ,和三盆|4,9",
+"愛媛県|松山市|みかん・いよかん,真珠,今治タオル,砥部焼|3,9",
+"高知県|高知市|なす,ゆず,かつお,土佐和紙|4,10",
+"福岡県|福岡市|あまおう,博多織,八女茶,小石原焼|1,8",
+"佐賀県|佐賀市|のり,有田焼,たまねぎ|0,9",
+"長崎県|長崎市|びわ,あじ・さば,波佐見焼,造船|0,10",
+"熊本県|熊本市|トマト,すいか,い草・畳表|1,9",
+"大分県|大分市|かぼす,しいたけ,別府竹細工|2,9",
+"宮崎県|宮崎市|きゅうり・ピーマン,マンゴー,宮崎牛|2,10",
+"鹿児島県|鹿児島市|さつまいも,茶,黒豚,大島紬,薩摩焼|1,10",
+"沖縄県|那覇市|さとうきび,ゴーヤー,パイナップル,琉球びんがた,琉球ガラス|0,12"
+].map(function(s,i){var p=s.split("|"),xy=p[3].split(","),r=0;RS.forEach(function(t,k){if(i>=t)r=k});return{n:p[0],c:p[1],s:p[2].split(","),x:+xy[0],y:+xy[1],r:r,i:i,sh:p[0].replace(/[県府都]$/,"")}});
+var $=function(i){return document.getElementById(i)};
+var reg=-1,qs=[],idx=0,score=0,miss=[],cmode=0,cur=null;
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function show(id){["home","play","match","result"].forEach(function(x){$(x).classList.toggle("hide",x!==id)})}
+function same(a,b){return a===b||a.indexOf(b)>=0||b.indexOf(a)>=0}
+function diff(p){return p.n.replace(/[県府都]$/,"")!==p.c.replace(/[市区]$/,"")}
+function share(p,it){return D.filter(function(o){return o!==p&&o.s.some(function(t){return same(t,it)})})}
+var MODES=[["🏙️ 県庁所在地","県名 → 県庁所在地"],["🔎 県名あて","県庁所在地 → 県名"],["🍎 特産品あて","特産品 → 県名"],["🔗 特産品マッチング","5つをむすぶ"],["🎲 ぜんぶまぜて","10問ランダム"]];
+function home(){
+  var h="",c='<button class="chip'+(reg<0?" on":"")+'" data-r="-1">全国</button>';
+  RG.forEach(function(r,i){c+='<button class="chip'+(reg===i?" on":"")+'" data-r="'+i+'">'+r+'</button>'});
+  $("regs").innerHTML=c;
+  $("regs").onclick=function(e){var b=e.target.closest("button");if(b){reg=+b.dataset.r;home()}};
+  MODES.forEach(function(m,i){h+='<button class="mode" data-m="'+i+'">'+m[0]+'<small>'+m[1]+'</small></button>'});
+  $("modes").innerHTML=h;
+  $("modes").onclick=function(e){var b=e.target.closest("button");if(b)start(+b.dataset.m)};
+  show("home");
+}
+function pool(){
+  var p=D.filter(function(d){return(reg<0||d.r===reg)&&(!$("trick").checked||diff(d))});
+  return p;
+}
+function qOf(t,p){
+  var o=shuffle(D.filter(function(d){return d!==p}));
+  if(t===0)return{t:t,q:p.n+"の県庁所在地は？",a:p.c,w:o.map(function(d){return d.c}),x:p.n+"の県庁所在地は"+p.c+"。"+(diff(p)?"県名とちがう名前なので注意！":"県名と同じ名前です。")+(p.n==="東京都"?"東京都庁は新宿区にあります。":"")};
+  if(t===1)return{t:t,q:"「"+p.c+"」がある都道府県は？",a:p.n,w:o.map(function(d){return d.n}),x:p.c+"は"+p.n+"の県庁所在地です。"+(diff(p)?"県名とちがう名前なので注意！":"")};
+  if(t===2){
+    var it=p.s[Math.floor(Math.random()*p.s.length)],oth=share(p,it);
+    var w=o.filter(function(d){return oth.indexOf(d)<0}).map(function(d){return d.n});
+    return{t:t,q:"「"+it+"」の主な産地として有名な都道府県は？",a:p.n,w:w,x:p.n+"の特産品："+p.s.join("、")+"。"+(oth.length?"同じ特産品は"+oth.map(function(d){return d.n}).join("・")+"も有名です。":"")};
+  }
+  
+}
+function start(m){
+  cmode=m;
+  if(m===3)return startMatch();
+  var ps=shuffle(pool()).slice(0,10);
+  qs=ps.map(function(p){return qOf(m===4?Math.floor(Math.random()*3):m,p)});
+  idx=0;score=0;miss=[];
+  $("mname").textContent=MODES[m][0];
+  show("play");ask();
+}
+function ask(){
+  var q=qs[idx];cur=q;
+  $("prog").textContent=(idx+1)+" / "+qs.length;
+  $("bar").style.width=(idx/qs.length*100)+"%";
+  $("q").textContent=q.q;
+  $("fb").classList.add("hide");$("next").classList.add("hide");
+  
+  
+  var opts=shuffle(shuffle(q.w).slice(0,3).concat([q.a]));
+  $("ch").innerHTML="";
+  opts.forEach(function(t){var b=document.createElement("button");b.textContent=t;b.onclick=function(){answer(b,t)};$("ch").appendChild(b)});
+}
+function answer(btn,t){
+  var q=cur,ok=t===q.a;
+  [].forEach.call($("ch").children,function(b){b.disabled=true;if(b.textContent===q.a)b.classList.add("ok")});
+  if(!ok)btn.classList.add("ng");
+  fin(ok,ok?"":t);
+}
+function fin(ok,wrong){
+  var q=cur;
+  if(ok)score++;else miss.push(q);
+  var fb=$("fb");fb.className="fb "+(ok?"ok":"ng");
+  fb.innerHTML="<h2>"+(ok?"⭕ せいかい！":"❌ ざんねん…")+"</h2><p><b>こたえ：</b>"+q.a+"</p><p>"+q.x+"</p>"+(wrong?"<p>あなたの答え："+wrong+"</p>":"");
+  $("next").textContent=idx+1<qs.length?"つぎへ":"けっかを見る";
+  $("next").classList.remove("hide");$("next").focus();
+}
+$("next").onclick=function(){idx++;if(idx<qs.length)ask();else finish()};
+function result(sc,msg,list){
+  $("score").textContent=sc;$("rmsg").textContent=msg;
+  var h=list.length?"<p><b>ふくしゅうしよう</b></p>":"";
+  list.forEach(function(m){h+='<div class="miss"><b>'+m[0]+'</b><small>'+m[1]+'</small></div>'});
+  $("misses").innerHTML=h;show("result");
+}
+function finish(){
+  var r=score/qs.length;
+  result(score+" / "+qs.length+" 問せいかい",r===1?"全問正解！都道府県はかせだね！🎉":r>=.7?"すばらしい！あと少しで全問正解！":r>=.4?"よくがんばりました。まちがえた問題を見なおそう。":"ここからが本番！何度もちょうせんしてみよう。",
+    miss.map(function(q){return[q.q+"　→　"+q.a,q.x]}));
+}
+function startMatch(){
+  var sel=[];
+  shuffle(pool()).forEach(function(p){
+    if(sel.length>=5)return;
+    var its=p.s.filter(function(it){return share(p,it).length===0});
+    if(its.length)sel.push({p:p,it:its[Math.floor(Math.random()*its.length)]});
+  });
+  var L=shuffle(sel),Rr=shuffle(sel),cl=-1,done=0,mis=0;
+  var ml=$("ml"),mr=$("mr");ml.innerHTML="";mr.innerHTML="";
+  L.forEach(function(s,i){var b=document.createElement("button");b.textContent=s.it;b.onclick=function(){
+    [].forEach.call(ml.children,function(x){x.classList.remove("sel")});cl=i;b.classList.add("sel")};ml.appendChild(b)});
+  Rr.forEach(function(s){var b=document.createElement("button");b.textContent=s.p.n;b.onclick=function(){
+    if(cl<0)return;
+    if(L[cl]===s){
+      var lb=ml.children[cl];lb.classList.remove("sel");lb.classList.add("ok");lb.disabled=true;b.classList.add("ok");b.disabled=true;cl=-1;done++;
+      if(done===sel.length)setTimeout(function(){
+        result("ぜんぶむすべた！","まちがい："+mis+"回"+(mis===0?"　ノーミス！🎉":""),sel.map(function(z){return[z.it+" → "+z.p.n,z.p.n+"の特産品："+z.p.s.join("、")+"。"]}));
+      },500);
+    }else{mis++;b.classList.add("ng");setTimeout(function(){b.classList.remove("ng")},600)}
+  };mr.appendChild(b)});
+  show("match");
+}
+$("again").onclick=function(){start(cmode)};$("back").onclick=home;
+home();
+</script>
+</body>
+</html>
