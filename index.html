@@ -51,6 +51,7 @@ h3{margin:10px 0 6px;font-size:.95rem;color:var(--sub)}
 .msg{text-align:center;margin:0 0 8px}
 .miss{border-top:1px solid var(--bd);padding:8px 0}
 .miss small{color:var(--sub);display:block}
+.quit{background:transparent;border:2px solid var(--bd);border-radius:10px;padding:2px 12px;font-size:.9rem;color:var(--sub);margin-bottom:8px}
 .hide{display:none}
 </style>
 </head>
@@ -66,6 +67,7 @@ h3{margin:10px 0 6px;font-size:.95rem;color:var(--sub)}
   <div class="modes" id="modes"></div>
 </section>
 <section id="play" class="hide">
+  <button class="quit" id="quit">← やめてもどる</button>
   <div class="top"><span id="mname"></span><span id="prog"></span></div>
   <div class="bar"><i id="bar"></i></div>
   <div class="card">
@@ -78,6 +80,7 @@ h3{margin:10px 0 6px;font-size:.95rem;color:var(--sub)}
 </section>
 <section id="match" class="hide">
   <div class="card">
+    <button class="quit" id="quitm">← やめてもどる</button>
     <p class="q">特産品と都道府県を、むすぼう！<br><small style="font-weight:400;color:var(--sub)">左をタップ → 右をタップ</small></p>
     <div class="mt"><div class="ch" id="ml"></div><div class="ch" id="mr"></div></div>
   </div>
@@ -247,6 +250,7 @@ function startMatch(){
   show("match");
 }
 $("again").onclick=function(){start(cmode)};$("back").onclick=home;
+$("quit").onclick=home;$("quitm").onclick=home;
 home();
 </script>
 </body>
